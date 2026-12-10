@@ -42,6 +42,12 @@ path = "./src/bin/compass_diag.rs"
 name = "imu_cal"
 path = "./src/bin/imu_cal.rs"
 
+# Asks the BNO085 to save its calibration in four states, to find out why
+# imu_cal's saves are refused.
+[[bin]]
+name = "hub_save_test"
+path = "./src/bin/hub_save_test.rs"
+
 # Measures the heading correction against known bearings, and says whether a
 # single correction is the right fix.
 [[bin]]
