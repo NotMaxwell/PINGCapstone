@@ -1,8 +1,6 @@
-//! Calibrates the IMU from nothing, and prints the result to put in
-//! `constants.rs`.
+//! Calibrates the IMU, and prints the result to put in `constants.rs`.
 //!
-//! This wipes what the hub has learnt, then walks through the six faces of
-//! the device, one at a time:
+//! This walks through the six faces of the device, one at a time:
 //!
 //! 1. Rest it with that face up. Holding still long enough records the
 //!    accelerometer there and gives the hub the stationary spells its own
@@ -552,11 +550,13 @@ mod cal {
         rprintln!("    });");
     }
 
-    /// Resets the hub, wipes its calibration and starts the reports the
-    /// sequence reads.
+    /// Resets the hub and starts the reports the sequence reads.
+    ///
+    /// The hub's calibration is not cleared: after a clear it refuses every
+    /// save until it is reset again (`hub_save_test` shows it), and it keeps
+    /// refining what it has as it runs, so nothing is lost by starting there.
     async fn start(imu: &mut Imu) -> Result<(), &'static str> {
         imu.init().await.map_err(|_| "no reply")?;
-        imu.clear_calibration().await.map_err(|_| "clear refused")?;
         // Accelerometer and gyroscope only. The magnetometer is calibrated
         // here instead.
         imu.configure_calibration(true, true, false)
@@ -577,7 +577,7 @@ mod cal {
             &mut lcd,
             &[
                 format_args!("IMU calibration"),
-                format_args!("clearing hub"),
+                format_args!("starting hub"),
             ],
         )
         .await;
@@ -589,7 +589,7 @@ mod cal {
             .await;
             Timer::after(RETRY_DELAY).await;
         }
-        rprintln!("Hub calibration cleared.");
+        rprintln!("Hub started.");
 
         let mut readings = Collector::new();
         let mut means = [[0.0; 3]; 6];
@@ -625,10 +625,8 @@ mod cal {
 
         // Saved whatever the fit makes of the magnetometer: it is the hub's
         // accelerometer and gyroscope calibration, and it replaces whatever
-        // was in flash. The hub refused saves made straight after the tumble
-        // (status 4, undocumented), so in case it will not save a
-        // calibration it is still settling, it first gets still time, which
-        // its gyroscope calibration also learns from.
+        // was in flash. It first gets still time, which its gyroscope
+        // calibration learns from, and a refused save is tried again.
         rprintln!(
             "Set the device down and leave it still: saving the hub's calibration, up to {} tries \
              {} s apart.",
