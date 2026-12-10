@@ -65,7 +65,8 @@ docs/
 | `gps_demo` | GPS on its own: position, accuracy, satellites |
 | `gps_diag` | Finds out why the GPS has no fix: line sniffing, MON-VER, configuration, antenna, RF |
 | `imu_demo` | IMU on its own: heading, elevation, roll, compass trust |
-| `imu_cal` | Wipes the IMU's calibration, walks through six faces, fits the hard/soft iron correction for `MAG_CALIBRATION` |
+| `imu_cal` | Walks through six faces, fits the hard/soft iron correction for `MAG_CALIBRATION`, saves the hub's own calibration |
+| `hub_save_test` | Finds out when the BNO085 will save its calibration to flash |
 | `heading_cal` | Measures `HEADING_CORRECTION_DEG` against known bearings |
 | `compass_diag` | Finds out why the heading is wrong: field strength and dip against Earth's |
 | `lidar_demo` | LiDAR on its own: distance and signal strength |
