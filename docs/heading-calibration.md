@@ -86,9 +86,8 @@ device.
 
 ### 2. Calibrate the magnetometer
 
-Run `imu_cal` away from desks, laptops, vehicles and building steel. It wipes
-what the hub has learnt, then walks through the six faces of the device and
-needs nothing but the display:
+Run `imu_cal` away from desks, laptops, vehicles and building steel. It walks
+through the six faces of the device and needs nothing but the display:
 
 1. **Rest it with the named face up** (`+X up`, `-X up`, `+Y up`, `-Y up`,
    `+Z up`, `-Z up`, using the axes printed on the breakout). It starts on its
@@ -101,7 +100,10 @@ needs nothing but the display:
    `cover` reaches 24 of 26.
 4. When the display reads `set it down`, **rest it and leave it still**. The
    hub's own calibration is saved after 10 s of rest, and tried again every
-   10 s, up to six times, if the hub refuses.
+   10 s, up to six times, if the hub refuses. If every try is refused, run
+   `hub_save_test` with the device still: it says when the hub will save.
+   (It refuses every save after its calibration has been cleared, which is
+   why `imu_cal` no longer clears it.)
 
 Then it drops any readings far off the fit, fits again, and prints the result
 over RTT with an estimate of the heading error it leaves:
