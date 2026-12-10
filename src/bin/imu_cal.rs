@@ -675,26 +675,8 @@ mod cal {
             Ok(()) => {
                 rprintln!("The IMU confirmed saving its accelerometer and gyroscope calibration.")
             }
-            Err(error) => {
-                // The hub gives no reason for a refusal. One guess is that it
-                // will not save with its magnetometer calibration off, which
-                // this tests; the hub's magnetometer calibration is not used,
-                // so turning it on costs nothing.
-                rprintln!(
-                    "Saving the hub's calibration failed: {:?}. Trying again with the hub's own \
-                     magnetometer calibration on, to see whether that is why.",
-                    error
-                );
-                saved = match imu.configure_calibration(true, true, true).await {
-                    Ok(()) => imu.save_calibration().await,
-                    Err(error) => Err(error),
-                };
-                match &saved {
-                    Ok(()) => rprintln!(
-                        "That save was accepted, so the magnetometer setting is the likely reason."
-                    ),
-                    Err(error) => rprintln!("That save failed too: {:?}", error),
-                }
+            Err(_) => {
+                rprintln!("The hub refused every save. Run hub_save_test to see when it will save.")
             }
         }
 
